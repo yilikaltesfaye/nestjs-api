@@ -26,7 +26,16 @@ export class AuthService {
       throw error;
     }
   }
-  signin() {
-    return { msg: 'I have signin' };
+  async signin(dto: AuthDto) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: dto.email,
+      },
+    });
+    if (!user) throw new ForbiddenException('Incorrect Credential');
+    const pw = await argon.verify(user.hash, dto.password);
+    if (!pw) throw new ForbiddenException('Incorrect Passord');
+
+    return user;
   }
 }
